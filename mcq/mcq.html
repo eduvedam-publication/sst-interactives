@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiple-Choice Questions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@900&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --purple: #7b6db3;
+  --purple-dark: #4b2c8c;
+  --yellow: #f6d64a;
+  --green: #0d5c3b;
+  --paper: #f7f7f9;
+  --ink: #222;
+  --right: #22a45d;
+  --wrong: #e5484d;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  background: #e9e6f3;
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+#confetti {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 50;
+}
+
+.page {
+  width: 100%;
+  max-width: 760px;
+  background: var(--paper);
+  box-shadow: 0 10px 40px rgba(75, 44, 140, .15);
+  padding-bottom: 24px;
+  animation: pageIn .6s ease-out both;
+}
+
+/* ---------- Banner ---------- */
+.banner {
+  background: var(--purple);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 40px;
+}
+.banner h1 {
+  font-family: "Merriweather", Georgia, serif;
+  color: #fff; font-size: 1.5rem; letter-spacing: .5px;
+}
+.dots { display: flex; gap: 10px; }
+.dots span {
+  width: 18px; height: 18px; border-radius: 50%;
+  animation: bob 2.4s ease-in-out infinite;
+}
+.dots span:nth-child(2) { animation-delay: .2s; }
+.dots span:nth-child(3) { animation-delay: .4s; }
+.dots .y { background: var(--yellow); }
+.dots .w { background: #fff; }
+.dots .g { background: var(--green); }
+
+/* ---------- HUD ---------- */
+.hud {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 20px 26px 4px;
+}
+.hud-item {
+  background: #fff;
+  border: 2px solid #e4def3;
+  border-radius: 14px;
+  padding: 8px 12px;
+  text-align: center;
+}
+.hud-label {
+  display: block; font-size: .72rem; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1px; color: #8a7fb5;
+}
+.hud-value {
+  font-size: 1.4rem; font-weight: 800; color: var(--purple-dark);
+  display: inline-block;
+}
+.hud-value.pop { animation: pop .45s ease; }
+.flame { display: inline-block; filter: grayscale(1); opacity: .35; transition: .3s; }
+.flame.on { filter: none; opacity: 1; animation: flicker .6s ease-in-out infinite alternate; }
+.stars { color: #f2b705; letter-spacing: 2px; }
+
+.progress {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 22px; border-radius: 99px;
+  background: #e4def3; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--purple), var(--purple-dark));
+  border-radius: 99px;
+  transition: width .6s cubic-bezier(.34, 1.56, .64, 1);
+}
+.progress-text {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-size: .78rem; font-weight: 800; color: #fff;
+  mix-blend-mode: difference;
+}
+
+/* ---------- Questions ---------- */
+.section-title {
+  color: var(--purple-dark);
+  font-size: 1.15rem; font-weight: 800;
+  margin: 22px 26px 10px;
+}
+.questions { list-style: none; padding: 0 26px 0 44px; }
+
+.q {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: slideUp .5s ease forwards;
+  transition: background .3s, border-color .3s;
+}
+.q.correct { background: #eaf7ef; border-color: #bfe6cf; }
+.q.incorrect { background: #fdeeee; border-color: #f4c7c8; }
+.q.shake { animation: shake .45s ease; opacity: 1; transform: none; }
+
+.q-text { font-size: 1.05rem; font-weight: 600; line-height: 1.5; }
+.q-text b { font-weight: 800; }
+.q-sub { display: block; margin-top: 4px; padding-left: 26px; font-weight: 600; }
+
+.options {
+  display: flex; flex-wrap: wrap; gap: 8px 10px;
+  margin: 10px 0 0 26px;
+}
+.options.stack { flex-direction: column; align-items: flex-start; }
+.options.grid2 { display: grid; grid-template-columns: 1fr 1fr; }
+
+.opt {
+  font: inherit; font-size: 1rem; font-weight: 600;
+  background: #fff; color: var(--ink);
+  border: 2px solid #ddd6ef;
+  border-radius: 10px;
+  padding: 7px 14px;
+  cursor: pointer; text-align: left;
+  position: relative;
+  transition: transform .15s, border-color .2s, background .2s, box-shadow .2s;
+}
+.opt:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--purple);
+  box-shadow: 0 4px 0 #d3cbea;
+}
+.opt:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.opt:disabled { cursor: default; }
+.opt.faded { opacity: .45; }
+.opt.right {
+  background: var(--right); border-color: var(--right); color: #fff;
+  animation: pop .45s ease;
+}
+.opt.wrong {
+  background: var(--wrong); border-color: var(--wrong); color: #fff;
+}
+.opt.reveal { border-color: var(--right); color: var(--right); border-style: dashed; }
+.opt .tag {
+  position: absolute; top: -10px; right: -8px;
+  font-size: .7rem; font-weight: 800;
+  background: var(--yellow); color: #333;
+  border-radius: 99px; padding: 1px 7px;
+  animation: floatUp 1.2s ease forwards;
+}
+
+/* ---------- Buttons ---------- */
+.actions { display: flex; justify-content: center; margin: 8px 0 4px; }
+.btn {
+  font: inherit; font-weight: 800; font-size: 1rem;
+  border: 0; border-radius: 12px;
+  padding: 11px 24px;
+  background: var(--purple-dark); color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #2f1a5c;
+  transition: transform .1s, box-shadow .1s;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2f1a5c; }
+.btn.ghost { background: #fff; color: var(--purple-dark); border: 2px solid var(--purple); box-shadow: 0 4px 0 #d3cbea; }
+
+.page-no { display: flex; justify-content: center; margin-top: 18px; }
+.page-no span {
+  font-family: Georgia, serif; font-size: .9rem;
+  border: 2px solid #b33; border-top: 0; border-right: 0;
+  padding: 2px 10px;
+}
+
+/* ---------- Result overlay ---------- */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(40, 24, 80, .55);
+  display: grid; place-items: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s; z-index: 40;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+.result-card {
+  background: #fff; border-radius: 22px;
+  padding: 30px 36px; text-align: center;
+  width: min(360px, 90vw);
+  transform: scale(.6);
+  transition: transform .45s cubic-bezier(.34, 1.56, .64, 1);
+}
+.overlay.show .result-card { transform: scale(1); }
+.badge { font-size: 4rem; animation: spinIn .8s ease; }
+.result-card h3 { color: var(--purple-dark); font-size: 1.5rem; margin: 6px 0; }
+.result-card p { font-weight: 600; color: #555; }
+.result-stars { font-size: 2.2rem; margin: 12px 0 18px; letter-spacing: 6px; }
+.result-stars span { display: inline-block; opacity: 0; animation: starIn .4s ease forwards; }
+.result-stars .on { color: #f2b705; }
+.result-stars .off { color: #ddd; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 28px;
+  transform: translate(-50%, 120px);
+  background: var(--purple-dark); color: #fff;
+  font-weight: 800; padding: 10px 20px; border-radius: 99px;
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+  z-index: 60;
+}
+.toast.show { transform: translate(-50%, 0); }
+
+/* ---------- Keyframes ---------- */
+@keyframes pageIn { from { opacity: 0; transform: translateY(20px); } }
+@keyframes slideUp { to { opacity: 1; transform: none; } }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@keyframes pop { 40% { transform: scale(1.15); } }
+@keyframes shake {
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+@keyframes flicker { to { transform: scale(1.2) rotate(-6deg); } }
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(6px); }
+  20% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-22px); }
+}
+@keyframes spinIn { from { transform: rotate(-200deg) scale(0); } }
+@keyframes starIn { from { opacity: 0; transform: scale(0) rotate(-90deg); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 560px) {
+  .banner { padding: 12px 16px; }
+  .banner h1 { font-size: 1.15rem; }
+  .dots span { width: 12px; height: 12px; }
+  .questions { padding: 0 12px 0 16px; }
+  .options { margin-left: 0; }
+  .options.grid2 { grid-template-columns: 1fr; }
+  .hud { margin: 16px 12px 4px; }
+}
+.opt sup { font-size: .62em; line-height: 0; }
+
+
+</style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <main class="page">
+    <!-- Header band, same as the book -->
+    <header class="banner">
+      <div class="dots"><span class="y"></span><span class="w"></span><span class="g"></span></div>
+      <h1>EXERCISES</h1>
+      <div class="dots"><span class="g"></span><span class="w"></span><span class="y"></span></div>
+    </header>
+
+    <!-- Game HUD -->
+    <section class="hud">
+      <div class="hud-item">
+        <span class="hud-label">Score</span>
+        <span class="hud-value" id="score">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Streak</span>
+        <span class="hud-value"><span id="streak">0</span> <span class="flame" id="flame">🔥</span></span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Stars</span>
+        <span class="hud-value stars" id="stars">☆☆☆</span>
+      </div>
+      <div class="progress">
+        <div class="progress-fill" id="progress"></div>
+        <span class="progress-text" id="progressText">0 / 5</span>
+      </div>
+    </section>
+
+    <h2 class="section-title">I. Multiple-Choice Questions.</h2>
+    <ol class="questions" id="questions"></ol>
+
+    <div class="actions">
+      <button class="btn ghost" id="resetBtn">↺ Try again</button>
+    </div>
+
+    <footer class="page-no"><span>10</span></footer>
+  </main>
+
+  <!-- Result popup -->
+  <div class="overlay" id="overlay">
+    <div class="result-card">
+      <div class="badge" id="badge">🏆</div>
+      <h3 id="resultTitle">Well done!</h3>
+      <p id="resultText"></p>
+      <div class="result-stars" id="resultStars"></div>
+      <button class="btn" id="playAgain">Play again</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+// The five MCQs exactly as on page 10. `answer` is the index of the correct option.
+const QUESTIONS = [
+  {
+    text: "The name Meluha is found in records from:",
+    options: ["Mesopotamia", "China", "Greece", "Rome"],
+    layout: "row",
+    answer: 0,
+  },
+  {
+    text: "Our Constitution came into force on:",
+    options: ["15<sup>th</sup> August 1947", "26<sup>th</sup> November 1949", "2<sup>nd</sup> October 1950", "26<sup>th</sup> January 1950"],
+    layout: "grid2",
+    answer: 3,
+  },
+  {
+    text: "By which ancient name was Assam known?",
+    options: ["Pragjyotisha", "Kaccha", "Kalinga", "Gandhara"],
+    layout: "row",
+    answer: 0,
+  },
+  {
+    text: "Which Chinese name was used for India?",
+    options: ["Indoi", "Hindush", "Yindu", "Meluha"],
+    layout: "grid2",
+    answer: 2,
+  },
+  {
+    text: "Sameer says, “Hindustan has always meant the whole of India.”",
+    sub: "What best shows he is wrong?",
+    options: [
+      "Babur used the name widely.",
+      "Shapur I's inscription used it for a region in the Indus area.",
+      "The name is popular today.",
+      "The ending -stan means land.",
+    ],
+    layout: "stack",
+    answer: 1,
+  },
+];
+
+const LETTERS = ["a", "b", "c", "d"];
+const BASE_POINTS = 10;
+
+const $ = (id) => document.getElementById(id);
+const list = $("questions");
+
+let score = 0;
+let streak = 0;
+let answered = 0;
+let correctCount = 0;
+
+/* ---------- Build the questions ---------- */
+function render() {
+  list.innerHTML = "";
+  QUESTIONS.forEach((q, qi) => {
+    const li = document.createElement("li");
+    li.className = "q";
+    li.style.animationDelay = `${0.1 + qi * 0.1}s`;
+
+    li.innerHTML = `
+      <p class="q-text"><b>Q${qi + 1}.</b> ${q.text}
+        ${q.sub ? `<span class="q-sub">${q.sub}</span>` : ""}
+      </p>
+      <div class="options ${q.layout === "row" ? "" : q.layout}"></div>
+    `;
+
+    const box = li.querySelector(".options");
+    q.options.forEach((opt, oi) => {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      btn.innerHTML = `(${LETTERS[oi]}) ${opt}`;
+      btn.addEventListener("click", () => choose(li, qi, oi, btn));
+      box.appendChild(btn);
+    });
+
+    list.appendChild(li);
+  });
+}
+
+/* ---------- Answer handling ---------- */
+function choose(li, qi, oi, btn) {
+  const q = QUESTIONS[qi];
+  const buttons = li.querySelectorAll(".opt");
+  buttons.forEach((b) => (b.disabled = true));
+  answered++;
+
+  if (oi === q.answer) {
+    streak++;
+    correctCount++;
+    const bonus = streak >= 2 ? (streak - 1) * 5 : 0;
+    const gained = BASE_POINTS + bonus;
+    score += gained;
+
+    btn.classList.add("right");
+    li.classList.add("correct");
+    addTag(btn, `+${gained}`);
+    burst(btn);
+    toast(streak >= 2 ? `🔥 ${streak} in a row! +${bonus} bonus` : pick(["Correct! ✅", "Nice! 🎉", "Spot on! ⭐"]));
+  } else {
+    streak = 0;
+    btn.classList.add("wrong");
+    buttons[q.answer].classList.add("reveal");
+    li.classList.add("incorrect");
+    li.classList.remove("shake");
+    void li.offsetWidth; // restart animation
+    li.classList.add("shake");
+    toast(`Oops! Answer: (${LETTERS[q.answer]})`);
+  }
+
+  buttons.forEach((b, i) => {
+    if (i !== oi && i !== q.answer) b.classList.add("faded");
+  });
+
+  updateHud();
+  if (answered === QUESTIONS.length) setTimeout(showResult, 900);
+}
+
+/* ---------- HUD ---------- */
+function starCount() {
+  if (correctCount === 5) return 3;
+  if (correctCount >= 3) return 2;
+  if (correctCount >= 1) return 1;
+  return 0;
+}
+
+function updateHud() {
+  setVal("score", score);
+  setVal("streak", streak);
+  $("flame").classList.toggle("on", streak >= 2);
+
+  const s = starCount();
+  $("stars").textContent = "★".repeat(s) + "☆".repeat(3 - s);
+
+  $("progress").style.width = `${(answered / QUESTIONS.length) * 100}%`;
+  $("progressText").textContent = `${answered} / ${QUESTIONS.length}`;
+}
+
+function setVal(id, v) {
+  const el = $(id);
+  el.textContent = v;
+  const wrap = el.closest(".hud-value") || el;
+  wrap.classList.remove("pop");
+  void wrap.offsetWidth;
+  wrap.classList.add("pop");
+}
+
+function addTag(btn, text) {
+  const tag = document.createElement("span");
+  tag.className = "tag";
+  tag.textContent = text;
+  btn.appendChild(tag);
+  setTimeout(() => tag.remove(), 1200);
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1600);
+}
+
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+/* ---------- Result ---------- */
+function showResult() {
+  const s = starCount();
+  const msgs = [
+    ["📘", "Keep practising!", "Read the chapter again and have another go."],
+    ["👍", "Good start!", "You're getting there."],
+    ["🥈", "Great job!", "Almost perfect!"],
+    ["🏆", "Champion!", "All five correct. Brilliant!"],
+  ];
+  const [icon, title, line] = msgs[s];
+
+  $("badge").textContent = icon;
+  $("resultTitle").textContent = title;
+  $("resultText").textContent = `${line} You got ${correctCount} of 5 right and scored ${score} points.`;
+  $("resultStars").innerHTML = [0, 1, 2]
+    .map((i) => `<span class="${i < s ? "on" : "off"}" style="animation-delay:${0.3 + i * 0.25}s">★</span>`)
+    .join("");
+
+  $("overlay").classList.add("show");
+  if (s >= 2) bigConfetti();
+}
+
+function reset() {
+  score = streak = answered = correctCount = 0;
+  $("overlay").classList.remove("show");
+  updateHud();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("resetBtn").addEventListener("click", reset);
+$("playAgain").addEventListener("click", reset);
+
+/* ---------- Confetti ---------- */
+const canvas = $("confetti");
+const ctx = canvas.getContext("2d");
+let particles = [];
+const COLORS = ["#f6d64a", "#7b6db3", "#0d5c3b", "#4b2c8c", "#22a45d", "#ff8a65"];
+
+function resize() {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+}
+addEventListener("resize", resize);
+resize();
+
+function spawn(x, y, n, spread, power) {
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * spread;
+    const v = power * (0.5 + Math.random() * 0.7);
+    particles.push({
+      x, y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v,
+      size: 5 + Math.random() * 6,
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.3,
+      color: pick(COLORS),
+      life: 0,
+    });
+  }
+  if (particles.length === n) requestAnimationFrame(tick);
+}
+
+function burst(el) {
+  const r = el.getBoundingClientRect();
+  spawn(r.left + r.width / 2, r.top + r.height / 2, 28, Math.PI * 1.2, 9);
+}
+
+function bigConfetti() {
+  spawn(innerWidth * 0.2, innerHeight, 80, Math.PI / 2, 22);
+  spawn(innerWidth * 0.8, innerHeight, 80, Math.PI / 2, 22);
+}
+
+function tick() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles = particles.filter((p) => p.life < 140 && p.y < canvas.height + 40);
+  particles.forEach((p) => {
+    p.life++;
+    p.vy += 0.35;
+    p.vx *= 0.99;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vr;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.globalAlpha = Math.max(0, 1 - p.life / 140);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+    ctx.restore();
+  });
+  if (particles.length) requestAnimationFrame(tick);
+}
+
+/* ---------- Start ---------- */
+render();
+updateHud();
+
+</script>
+</body>
+</html>
