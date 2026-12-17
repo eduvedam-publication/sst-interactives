@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Names of India timeline</title>
+<meta name="claude:search" content="An interactive social studies timeline of the names of India, from Meluha in Mesopotamian records to India and Bharat in the Constitution. Students tap arrows along a winding path to open cards with the date, the name, its meaning and a fact, step through with Previous and Next, and finish with a short quiz. Styled like a textbook page with a brown header, cream background and red and orange arrows.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fdebd3,#24170e);--ink:light-dark(#2b1a10,#f6e6d2);--soft:light-dark(#6b4c36,#cdb49a);
+--brown:light-dark(#7a3f17,#5a2e10);--road:light-dark(#efc89a,#6a4a2d);--dots:light-dark(#d9a777,#9c7652);
+--red:light-dark(#9b1b12,#e0473b);--orange:light-dark(#ee8417,#f59a3b);--card:light-dark(#fff8ee,#33221a);
+--line:light-dark(#e6cfb1,#4d3627);--green:#0e6b3a;--yellow:#f6cf47}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Hind,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Arvo,Georgia,serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--brown);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+header h1{font-size:clamp(20px,3vw,28px);letter-spacing:.04em}
+.dots{display:flex;gap:8px}
+.dots i{width:18px;height:18px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:var(--green)}.dots i:nth-child(2){background:#fff}.dots i:nth-child(3){background:var(--yellow)}
+.dots.r{flex-direction:row-reverse}
+.intro{padding-block:22px 6px}
+.intro h2{font-size:clamp(28px,4.4vw,46px)}
+.intro p{margin:8px 0 0;color:var(--soft);max-width:60ch}
+</style>
+<header>
+  <div class="wrap">
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>TIMELINE</h1>
+    <div class="dots r" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+</header>
+<section class="wrap intro">
+  <h2>What has our land been called?</h2>
+  <p>Over 5,000 years, traders, travellers, kings and the Constitution have used different names for this land. Tap an arrow on the path to find out about each one.</p>
+</section>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start;padding-block:12px 40px}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.map{position:relative;aspect-ratio:700/820;width:100%;max-width:640px;margin-inline:auto}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.road{fill:none;stroke:var(--road);stroke-width:40px;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.trail{fill:none;stroke:var(--dots);stroke-width:3px;stroke-dasharray:1 9;stroke-linecap:round;vector-effect:non-scaling-stroke}
+@media(max-width:600px){.map{aspect-ratio:700/1180}.road{stroke-width:30px}.pips{display:none}}
+.draw svg{animation:fade 1s ease-out both}
+@keyframes fade{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.mk{position:absolute;width:44px;height:48px;margin:-30px 0 0 -22px;border:0;background:none;padding:0;transition:transform .2s}
+.mk svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 1px rgb(0 0 0/.18))}
+.mk:hover{transform:scale(1.12)}
+.mk.on{transform:scale(1.28)}
+.mk.on::after{content:"";position:absolute;inset:-6px -4px 2px;border:3px solid var(--ink);border-radius:50%;opacity:.25}
+.mk.seen:not(.on) svg{opacity:.78}
+.draw .mk{animation:pop .4s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.lb{position:absolute;max-width:40%;font-size:14px;line-height:1.3;transform:translateY(-50%);border:0;background:none;padding:4px 6px;border-radius:8px;text-align:left}
+.lb b{display:block;font-family:Arvo,Georgia,serif;font-size:15px}
+.lb span{color:var(--soft)}
+.lb.on{background:var(--card);box-shadow:0 2px 0 var(--line)}
+.lb.l{text-align:right}
+@media(max-width:480px){.lb{font-size:13px}.lb b{font-size:14px}}
+</style>
+<style>
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);position:sticky;top:16px}
+@media(max-width:820px){.card{position:static}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--soft);font-size:15px}
+.era{display:inline-block;background:var(--brown);color:#fff;border-radius:999px;padding:3px 12px;font-weight:600}
+.card h3{font-size:clamp(32px,4.4vw,48px);margin:14px 0 4px;color:var(--red)}
+.mean{font-size:19px;margin:0 0 14px}
+.who{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:15px;margin-bottom:14px}
+.who b{background:color-mix(in srgb,var(--orange) 22%,transparent);padding:2px 10px;border-radius:6px;font-weight:600}
+.fact{border-top:2px dashed var(--line);padding-top:14px}
+.fact h4{margin:0 0 4px;font:600 15px/1.3 Hind,Arial,sans-serif;color:var(--orange)}
+.fact p{margin:0}
+.nav{display:flex;gap:10px;align-items:center;margin-top:20px}
+.nav button{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--brown);background:none;font-weight:600}
+.nav .go{background:var(--brown);color:#fff;margin-left:auto}
+.nav button:disabled{opacity:.35;cursor:default}
+.pips{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:600px){.pips{display:none}}
+.pips i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.pips i.seen{background:var(--orange)}.pips i.on{background:var(--red);transform:scale(1.3)}
+.swap{animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+<main class="wrap stage">
+  <div class="map" id="map" aria-label="Timeline path">
+    <svg viewBox="0 0 700 820" preserveAspectRatio="none" aria-hidden="true">
+      <path id="road" class="road" d="M-20 50 C120 45 200 50 220 150 S235 330 290 380 S410 420 460 440 S560 480 570 580 S585 730 650 770 L740 775"/>
+      <path class="trail" d="M-20 50 C120 45 200 50 220 150 S235 330 290 380 S410 420 460 440 S560 480 570 580 S585 730 650 770 L740 775"/>
+    </svg>
+  </div>
+
+  <article class="card" id="card" aria-live="polite">
+    <div class="top"><span class="era" id="era"></span><span id="count"></span></div>
+    <div id="body">
+      <h3 id="name"></h3>
+      <p class="mean" id="mean"></p>
+      <div class="who">Used by <b id="who"></b></div>
+      <div class="fact"><h4>Did you know?</h4><p id="fact"></p></div>
+    </div>
+    <div class="nav">
+      <button id="prev" type="button">Previous</button>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <button id="next" class="go" type="button">Next</button>
+    </div>
+  </article>
+</main>
+
+<style>
+.quiz{background:var(--brown);color:#fff;padding-block:clamp(32px,5vw,60px)}
+.quiz .wrap{max-width:760px}
+.quiz h2{font-size:clamp(28px,4vw,40px)}
+.quiz .sub{opacity:.8;margin:6px 0 22px}
+.qbox{background:var(--card);color:var(--ink);border-radius:18px;padding:clamp(18px,3vw,28px)}
+.qn{color:var(--soft);font-size:15px}
+.qt{font:700 clamp(20px,2.6vw,24px)/1.25 Arvo,Georgia,serif;margin:6px 0 16px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opts button{min-height:52px;text-align:left;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:500}
+.opts button:hover:not(:disabled){border-color:var(--orange)}
+.opts button.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--bg))}
+.opts button.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--bg))}
+.opts button:disabled{cursor:default}
+.fb{min-height:28px;margin:14px 0 0;font-weight:500}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.qnav button{min-height:46px;padding:0 20px;border-radius:12px;border:0;background:var(--brown);color:#fff;font-weight:600}
+.qnav button[hidden]{display:none}
+.score{font:700 clamp(40px,7vw,64px)/1 Arvo,Georgia,serif;color:var(--red)}
+</style>
+<section class="quiz">
+  <div class="wrap">
+    <h2>Quick quiz</h2>
+    <p class="sub">Six questions on what you just explored.</p>
+    <div class="qbox" id="qbox"></div>
+  </div>
+</section>
+
+<script>
+{
+const S=[
+ {era:"3rd millennium BCE",name:"Meluha",mean:"Mentioned in Mesopotamian records.",who:"Mesopotamian traders and scribes",
+  fact:"Clay tablets from Mesopotamia (present-day Iraq) speak of ships from Meluha bringing goods like carnelian beads and timber. Many historians link Meluha with the Harappan civilisation."},
+ {era:"Vedic period",name:"Sapta Sindhava",mean:"The land of seven rivers.",who:"Vedic texts such as the Rigveda",
+  fact:"‘Sapta’ means seven and ‘Sindhu’ means river. The name describes the north-west, watered by the Sindhu (Indus) and the rivers around it."},
+ {era:"6th century BCE",name:"Hindush",mean:"Old Persian name for the Indus region.",who:"Persian kings",
+  fact:"Inscriptions of the Persian king Darius I list Hindush as part of his empire. In Old Persian the ‘s’ sound became ‘h’, so Sindhu turned into Hindu."},
+ {era:"300 BCE",name:"Indike",mean:"Greek name for the land.",who:"Greek writers",
+  fact:"Megasthenes, a Greek ambassador at the court of Chandragupta Maurya, wrote a book about the land called Indika. The Greeks dropped the ‘h’ sound, and the river became ‘Indos’."},
+ {era:"3rd century BCE",name:"Jambudvipa",mean:"Mentioned in Ashoka’s inscription.",who:"Emperor Ashoka",
+  fact:"‘Jambu’ is the jamun tree and ‘dvipa’ means island or continent, so Jambudvipa is ‘the land of the jamun tree’."},
+ {era:"262 CE onwards",name:"Hindustan",mean:"A name used in Persian traditions.",who:"Persian rulers and writers",
+  fact:"In Persian, ‘-stan’ means land or place. An inscription of the Persian king Shapur I, from around 262 CE, is one of the earliest to use the name."},
+ {era:"7th century CE",name:"Yindu and Tianzhu",mean:"Chinese names for India.",who:"Chinese travellers and scholars",
+  fact:"The Buddhist monk Xuanzang travelled from China to India in the 7th century and used the name Yindu. Tianzhu was an older Chinese name for the land."},
+ {era:"1950 CE",name:"India and Bharat",mean:"Both names are recognised in the Constitution.",who:"The Constitution of India",
+  fact:"Article 1 of the Constitution begins: “India, that is Bharat, shall be a Union of States.” The Constitution came into force on 26 January 1950."}
+];
+const at=[[.18,"r",-12],[.30,"r",0],[.40,"r",0],[.50,"l",48],[.60,"r",-52],[.74,"l",0],[.84,"l",0],[.93,"l",34]];
+const $=id=>document.getElementById(id);
+const map=$("map"),road=$("road"),card=$("card");
+let cur=0;const seen=new Set([0]);
+const arrow=c=>`<svg viewBox="0 0 44 48"><path d="M4 6 L22 14 L40 6 L22 44 Z" fill="${c}"/><path d="M22 14 L40 6 L22 44 Z" fill="#000" opacity=".14"/></svg>`;
+
+const len=road.getTotalLength();
+const pts=at.map(a=>road.getPointAtLength(a[0]*len));
+
+map.insertAdjacentHTML("beforeend",S.map((s,i)=>{
+  const x=pts[i].x/7,y=pts[i].y/8.2,r=at[i][1]=="r",ly=(pts[i].y+at[i][2])/8.2;
+  const pos=r?`left:${x+5}%`:`right:${100-x+5}%`;
+  return `<button class="mk" data-i="${i}" style="left:${x}%;top:${y}%;animation-delay:${.5+i*.12}s" aria-label="${s.era}: ${s.name}">${arrow(i%2?"var(--orange)":"var(--red)")}</button>
+  <button class="lb ${r?"r":"l"}" data-i="${i}" style="${pos};top:${ly}%" tabindex="-1"><span>${s.era}</span><b>${s.name}</b></button>`;
+}).join(""));
+map.classList.add("draw");
+$("pips").innerHTML=S.map(()=>"<i></i>").join("");
+
+function show(i,scroll){
+  cur=Math.max(0,Math.min(S.length-1,i));seen.add(cur);
+  const s=S[cur];
+  $("era").textContent=s.era;$("count").textContent=`Stop ${cur+1} of ${S.length}`;
+  $("name").textContent=s.name;$("mean").textContent=s.mean;$("who").textContent=s.who;$("fact").textContent=s.fact;
+  const b=$("body");b.classList.remove("swap");void b.offsetWidth;b.classList.add("swap");
+  document.querySelectorAll(".mk,.lb").forEach(e=>{const k=+e.dataset.i;e.classList.toggle("on",k===cur);e.classList.toggle("seen",seen.has(k))});
+  [...$("pips").children].forEach((e,k)=>{e.className=k===cur?"on":seen.has(k)?"seen":""});
+  $("prev").disabled=cur===0;
+  $("next").textContent=cur===S.length-1?"Take the quiz":"Next";
+  if(scroll&&matchMedia("(max-width:820px)").matches){const r=card.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)card.scrollIntoView({behavior:"smooth",block:"nearest"})}
+}
+map.addEventListener("click",e=>{const t=e.target.closest("[data-i]");if(t)show(+t.dataset.i,true)});
+$("prev").onclick=()=>show(cur-1);
+$("next").onclick=()=>{if(cur===S.length-1)document.querySelector(".quiz").scrollIntoView({behavior:"smooth"});else show(cur+1)};
+addEventListener("keydown",e=>{if(e.target.closest(".quiz"))return;if(e.key==="ArrowRight")show(cur+1);if(e.key==="ArrowLeft")show(cur-1)});
+
+const Q=[
+ ["Which name appears in Mesopotamian records?",["Meluha","Hindush","Tianzhu","Indike"]],
+ ["What does ‘Sapta Sindhava’ mean?",["The land of seven rivers","The land of the jamun tree","The land beyond the mountains","The land of many kings"]],
+ ["Which name is mentioned in Ashoka’s inscription?",["Jambudvipa","Hindustan","Indike","Yindu"]],
+ ["Yindu and Tianzhu are names from which language?",["Chinese","Greek","Old Persian","Sanskrit"]],
+ ["Which of these names is the oldest?",["Hindush","Hindustan","Yindu","Bharat in the Constitution"]],
+ ["Which two names does the Constitution recognise?",["India and Bharat","India and Hindustan","Bharat and Jambudvipa","Indike and Hindush"]]
+];
+let qi=0,score=0;const qb=$("qbox");
+const mix=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+function ask(){
+  if(qi>=Q.length){
+    qb.innerHTML=`<p class="qn">Your score</p><div class="score">${score} / ${Q.length}</div>
+    <p class="fb">${score===Q.length?"Perfect! You know every name.":score>=4?"Well done! Revisit the path to catch the ones you missed.":"Good try. Walk the path again and have another go."}</p>
+    <div class="qnav"><button type="button" id="again">Try again</button></div>`;
+    $("again").onclick=()=>{qi=0;score=0;ask()};return;
+  }
+  const [t,o]=Q[qi],right=o[0];
+  qb.innerHTML=`<p class="qn">Question ${qi+1} of ${Q.length}</p><p class="qt">${t}</p>
+  <div class="opts">${mix(o).map(v=>`<button type="button">${v}</button>`).join("")}</div>
+  <p class="fb" id="fb"></p><div class="qnav"><span></span><button type="button" id="qn" hidden>${qi===Q.length-1?"See score":"Next question"}</button></div>`;
+  qb.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{
+    const ok=b.textContent===right;if(ok)score++;
+    qb.querySelectorAll(".opts button").forEach(x=>{x.disabled=true;if(x.textContent===right)x.classList.add("ok")});
+    if(!ok)b.classList.add("no");
+    $("fb").textContent=ok?"Correct!":`Not quite. The answer is ${right}.`;
+    const n=$("qn");n.hidden=false;n.focus();n.onclick=()=>{qi++;ask()};
+  });
+}
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({cur,seen:[...seen]}));
+const start=d=>{(d?.seen||[]).forEach(k=>seen.add(k));show(d?.cur||0);ask()};
+h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+</body>
+</html>
